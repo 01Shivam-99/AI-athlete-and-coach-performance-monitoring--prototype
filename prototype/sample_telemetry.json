@@ -1,0 +1,50 @@
+{
+  "athletes": [
+    {
+      "athlete_id": "ATH-01",
+      "name": "Aarav Sharma",
+      "sport": "Track & Field (Sprints / Jumps)",
+      "coach_id": "COA-101",
+      "acute_load_7d": 2850,
+      "chronic_load_28d_avg": 1950,
+      "fatigue_drift_pct": 14.2,
+      "asymmetry_pct": 11.5,
+      "readiness_score": 58,
+      "recent_benchmark_gain_pct": 6.4
+    },
+    {
+      "athlete_id": "ATH-02",
+      "name": "Meera Nair",
+      "sport": "Badminton",
+      "coach_id": "COA-101",
+      "acute_load_7d": 2100,
+      "chronic_load_28d_avg": 2000,
+      "fatigue_drift_pct": 4.8,
+      "asymmetry_pct": 5.2,
+      "readiness_score": 84,
+      "recent_benchmark_gain_pct": 8.1
+    },
+    {
+      "athlete_id": "ATH-03",
+      "name": "Rohan Kulkarni",
+      "sport": "Football (Midfielder)",
+      "coach_id": "COA-101",
+      "acute_load_7d": 2420,
+      "chronic_load_28d_avg": 2150,
+      "fatigue_drift_pct": 9.6,
+      "asymmetry_pct": 8.4,
+      "readiness_score": 69,
+      "recent_benchmark_gain_pct": 4.9
+    }
+  ],
+  "coaches": [
+    {
+      "coach_id": "COA-101",
+      "name": "Coach Vikram Rao",
+      "plan_vs_actual_load_alignment": 0.82,
+      "high_risk_athlete_ratio": 0.33,
+      "feedback_turnaround_hrs": 6.5,
+      "roster_feedback_balance_score": 0.76
+    }
+  ]
+}

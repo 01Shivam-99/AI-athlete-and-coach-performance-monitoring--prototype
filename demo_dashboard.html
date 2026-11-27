@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinemaPulse AI — Athlete & Coach Performance Monitoring</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1140px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 24px; background: linear-gradient(90deg, var(--blue), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #38bdf8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 8px 0; font-size: 17px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .high { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+    .monitor { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+    .optimal { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; background: #0f172a; padding: 10px; border-radius: 8px; }
+    .m-label { font-size: 11px; color: var(--muted); }
+    .m-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    ul { margin: 8px 0 0 18px; padding: 0; font-size: 13px; color: #d1d5db; }
+    li { margin-bottom: 5px; }
+    .sim-box { background: #0f172a; border: 1px solid #1e3a8a; border-radius: 12px; padding: 18px; margin-top: 20px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input[type=range] { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>KinemaPulse AI — Command Center</h1>
+        <div class="sub" style="margin:4px 0 0 0;">AI Athlete &amp; Coach Performance Monitoring Prototype</div>
+      </div>
+      <span class="badge">Hackathon Live Demo • Explainable Sports AI</span>
+    </header>
+
+    <h2 style="font-size:16px; color:#93c5fd; margin-bottom:12px;">1. Squad Readiness &amp; Biomechanical Risk Matrix</h2>
+    <div class="grid" id="athleteCards"></div>
+
+    <h2 style="font-size:16px; color:#93c5fd; margin-bottom:12px;">2. Coach Effectiveness &amp; Periodization Analytics</h2>
+    <div class="card" id="coachCard"></div>
+
+    <div class="sim-box">
+      <h2 style="margin:0 0 6px 0; font-size:16px; color:#60a5fa;">3. Interactive Load &amp; Fatigue Simulator (Live What-If)</h2>
+      <div class="sub">Adjust training telemetry below to test real-time AI risk scoring and coaching prescriptions.</div>
+      <div class="controls">
+        <div>
+          <label>7-Day Acute Load: <strong id="vAcute">2850</strong> AU</label>
+          <input type="range" id="sAcute" min="1200" max="3600" step="50" value="2850" />
+        </div>
+        <div>
+          <label>28-Day Chronic Avg: <strong id="vChronic">1950</strong> AU</label>
+          <input type="range" id="sChronic" min="1200" max="3000" step="50" value="1950" />
+        </div>
+        <div>
+          <label>Late-Session Fatigue Drift: <strong id="vDrift">14.2</strong>%</label>
+          <input type="range" id="sDrift" min="1" max="20" step="0.2" value="14.2" />
+        </div>
+        <div>
+          <label>Bilateral Asymmetry: <strong id="vAsym">11.5</strong>%</label>
+          <input type="range" id="sAsym" min="1" max="18" step="0.5" value="11.5" />
+        </div>
+      </div>
+      <div id="simOutput" style="margin-top:14px; padding-top:12px; border-top:1px solid #1e293b;"></div>
+    </div>
+  </div>
+
+  <script>
+    const athletes = [
+      { id: "ATH-01", name: "Aarav Sharma", sport: "Track & Field (Sprints / Jumps)", acute: 2850, chronic: 1950, drift: 14.2, asym: 11.5, readiness: 58, gain: 6.4 },
+      { id: "ATH-02", name: "Meera Nair", sport: "Badminton", acute: 2100, chronic: 2000, drift: 4.8, asym: 5.2, readiness: 84, gain: 8.1 },
+      { id: "ATH-03", name: "Rohan Kulkarni", sport: "Football (Midfielder)", acute: 2420, chronic: 2150, drift: 9.6, asym: 8.4, readiness: 69, gain: 4.9 }
+    ];
+
+    function evaluateAthlete(a) {
+      const acwr = +(a.acute / Math.max(a.chronic, 1)).toFixed(2);
+      let risk = 0, reasons = [], actions = [];
+      if (acwr > 1.35) { risk += 40; reasons.push(`Elevated ACWR (${acwr}) load spike`); actions.push("Reduce high-intensity volume by 20-25% for 48h"); }
+      else if (acwr > 1.25) { risk += 20; reasons.push(`Moderate ACWR (${acwr})`); actions.push("Cap max-effort intervals"); }
+      if (a.drift > 10) { risk += 30; reasons.push(`High fatigue form drift (${a.drift}%)`); actions.push("End sets once velocity/form drops >8%"); }
+      else if (a.drift > 6) { risk += 15; reasons.push(`Noticeable fatigue drift (${a.drift}%)`); actions.push("Extend active recovery intervals"); }
+      if (a.asym > 10) { risk += 20; reasons.push(`Bilateral asymmetry (${a.asym}%) > 10%`); actions.push("Prescribe unilateral stability & landing drills"); }
+      else if (a.asym > 7) { risk += 10; reasons.push(`Mild asymmetry (${a.asym}%)`); actions.push("Monitor left/right balance in warm-up"); }
+      if (a.readiness < 65) { risk += 15; reasons.push(`Low readiness (${a.readiness}/100)`); actions.push("Shift to low-impact technical & mobility session"); }
+      risk = Math.min(risk, 100);
+      const status = risk >= 55 ? "HIGH RISK" : risk >= 25 ? "MONITOR" : "OPTIMAL";
+      if (!actions.length) actions.push("Maintain planned periodization progression");
+      return { ...a, acwr, risk, status, reasons, actions };
+    }
+
+    const evaluated = athletes.map(evaluateAthlete);
+    const cardsEl = document.getElementById("athleteCards");
+    evaluated.forEach(e => {
+      const cls = e.status === "HIGH RISK" ? "high" : e.status === "MONITOR" ? "monitor" : "optimal";
+      cardsEl.innerHTML += `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>${e.name}</h2>
+            <span class="pill ${cls}">${e.status} (${e.risk}/100)</span>
+          </div>
+          <div class="sub">${e.id} • ${e.sport}</div>
+          <div class="metrics">
+            <div><div class="m-label">ACWR</div><div class="m-val">${e.acwr}</div></div>
+            <div><div class="m-label">Fatigue Drift</div><div class="m-val">${e.drift}%</div></div>
+            <div><div class="m-label">Asymmetry</div><div class="m-val">${e.asym}%</div></div>
+          </div>
+          <strong style="font-size:12px; color:#93c5fd;">Recommended Coaching Actions:</strong>
+          <ul>${e.actions.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>`;
+    });
+
+    document.getElementById("coachCard").innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2 style="margin:0;">Coach Vikram Rao (COA-101)</h2>
+          <div class="sub" style="margin:2px 0 0 0;">Squad Avg Benchmark Gain: +6.5% • Plan-to-Actual Load Alignment: 82%</div>
+        </div>
+        <span class="pill monitor">Coach Effectiveness Score: 75.6 / 100</span>
+      </div>
+      <ul>
+        <li>1 athlete in HIGH RISK status — review individual load caps before next session.</li>
+        <li>Distribute technique cues and check-ins more evenly across lower-visibility squad members.</li>
+        <li>Share tagged video clips within 4 hours of training (current avg: 6.5 hrs) for faster retention.</li>
+      </ul>`;
+
+    function updateSim() {
+      const acute = +document.getElementById("sAcute").value;
+      const chronic = +document.getElementById("sChronic").value;
+      const drift = +document.getElementById("sDrift").value;
+      const asym = +document.getElementById("sAsym").value;
+      document.getElementById("vAcute").textContent = acute;
+      document.getElementById("vChronic").textContent = chronic;
+      document.getElementById("vDrift").textContent = drift.toFixed(1);
+      document.getElementById("vAsym").textContent = asym.toFixed(1);
+      const res = evaluateAthlete({ acute, chronic, drift, asym, readiness: 70 });
+      const cls = res.status === "HIGH RISK" ? "high" : res.status === "MONITOR" ? "monitor" : "optimal";
+      document.getElementById("simOutput").innerHTML = `
+        <span class="pill ${cls}">${res.status}</span>
+        <strong style="margin-left:8px;">Risk Score: ${res.risk}/100 | ACWR: ${res.acwr}</strong>
+        <ul>${res.actions.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    }
+    ["sAcute","sChronic","sDrift","sAsym"].forEach(id => document.getElementById(id).addEventListener("input", updateSim));
+    updateSim();
+  </script>
+</body>
+</html>

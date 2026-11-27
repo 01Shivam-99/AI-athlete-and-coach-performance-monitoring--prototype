@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run KinemaPulse AI Prototype",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/prototype/monitoring_engine.py",
+      "cwd": "${workspaceFolder}/prototype",
+      "console": "integratedTerminal"
+    }
+  ]
+}
